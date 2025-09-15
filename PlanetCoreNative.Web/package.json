@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "name": "asp.net",
+  "private": true,
+  "devDependencies": {
+    "@radixdlt/babylon-gateway-api-sdk": "1.6.1",
+    "@radixdlt/radix-dapp-toolkit": "2.0.3",
+    "@radixdlt/wallet-sdk": "1.0.1",
+    "@types/bootstrap-select": "^1.13.5",
+    "@types/jquery": "^3.5.22",
+    "@types/jquery-validation-unobtrusive": "3.2.33",
+    "eslint": "^9.1.0",
+    "ts-loader": "9.4.4",
+    "typescript": "5.2.2",
+    "webpack": "5.91.0",
+    "webpack-cli": "5.1.4"
+  },
+  "dependencies": {
+    "sweetalert2": "^11.7.32"
+  }
+}

@@ -1,0 +1,61 @@
+﻿@using Singulink.Numerics;
+@model PlanetCoreNative.Web.Models.Liquidity.Remove.Model
+@{
+    ViewData["Title"] = "Remove Liquidity";
+}
+<div class="row">
+    <div class="col col-auto">
+        <input id="hdnLiquidityPoolId" hidden="hidden" asp-for="LiquidityPool.Id" class="form-control" aria-required="true" />
+        <input id="hdnLiquidityPoolComponentAddress" hidden="hidden" asp-for="LiquidityPool.ComponentAddress" class="form-control" aria-required="true" />
+        <input id="hdnLiquidityTypeId" hidden="hidden" asp-for="LiquidityPool.LiquidityTypeId" class="form-control" aria-required="true" />
+        <input id="hdnLPBadgeAddress" hidden="hidden" asp-for="LiquidityPool.LPBadgeAddress" class="form-control" aria-required="true" />
+        <input id="hdnLPPadgeId" hidden="hidden" asp-for="LPBadgeId" class="form-control" aria-required="true" />
+
+        <div class="mb-3 row">
+            <label class="col-12 col-lg-4 col-form-label">
+                Remove Percentage: 
+            </label>
+            <div class="col-12 col-lg-8">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="inp_RemovePercentage" asp-for="RemovePercentage">
+                </div>
+            </div>
+        </div>
+
+        <h3>
+            Estimated Liquidity:
+        </h3>
+        @{
+            var totalLPAmount = BigDecimal.Parse(Model.LiquidityPool.TotalLPAmount);
+            var positionLPAmount = BigDecimal.Parse(Model.LiquidityPosition.LPAmount);
+            var poolLiquidityTokens = Model.Tokens.Where(i => Model.LiquidityPoolParts.Any(p => p.TokenId == i.Id)).ToList();
+            
+        }
+        @foreach (var token in poolLiquidityTokens)
+        {
+            var liquidityPart = Model.LiquidityPoolParts.First(i => i.TokenId == token.Id);
+            var totalTokenLiquidityAmount = BigDecimal.Parse(liquidityPart.Amount);
+            var tokenLiquidityAmount = totalTokenLiquidityAmount * positionLPAmount / totalLPAmount;
+            tokenLiquidityAmount = BigDecimal.Truncate(tokenLiquidityAmount * (decimal)Math.Pow(10, 18)) / (decimal)Math.Pow(10, 18);
+            token.TotalLiquidity = tokenLiquidityAmount.ToString();
+            <div class="mb-3 row">
+                <label for="@token.Name" class="col-12 col-lg-4 col-form-label">
+                    <img style="width:32px;height:32px;" src="@Url.Content(PlanetCoreNative.Shared.CodeBase.Helper.GetResolvedTokenIconURL(token.IconURL))" /> @string.Concat(token.Name, " (", token.Symbol, ")")
+                </label>
+                <div class="col-12 col-lg-8">
+                    <div class="input-group">
+                        <input type="text" readonly="readonly" class="form-control" id="inp_@token.ResourceAddress" value="@token.TotalLiquidity" data-liquidityamount="@token.TotalLiquidity" data-tokenid="@token.ResourceAddress">
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div id="divRemoveLiquidity" class="col-auto" style="display:none;">
+        <button id="btnRemoveLiquidity" type="submit" class="btn btn-danger">Remove Liquidity</button>
+    </div>
+</div>
+<script src="~/js/Liquidity/Remove.js" asp-append-version="true"></script>
+<script src="~/js/Liquidity/Remove_TS.js" asp-append-version="true"></script>
+<partial name="_ValidationScriptsPartial" />

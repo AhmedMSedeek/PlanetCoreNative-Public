@@ -1,0 +1,48 @@
+﻿@using PlanetCoreNative.Web.Models.Pools.Create;
+@model FeeRule
+@{
+    //var ddlRuleTypeId = string.Format("ddlRuleType_{0}", Guid.NewGuid().ToString().Replace("-", ""));
+}
+<div class="col-md-6">
+    <label asp-for="RuleType" class="form-label">Rule Type</label>
+    <select class="form-select input-select form-control ruletype-select" asp-for="RuleType" asp-items="Html.GetEnumSelectList<FeeRule.FeeRuleType>()" aria-describedby="ruleTypeHelp">
+        <option value="">Select From List</option>
+    </select>
+    <div id="ruleTypeHelp" class="form-text">wether it's a fixed amount or a percentage of the trade value</div>
+</div>
+@if (Model.RuleType == FeeRule.FeeRuleType.Fixed)
+{
+    <div class="col-md-6">
+        <label asp-for="ResourceAddress" class="form-label"></label>
+        <select class="form-select input-select form-control tokens-select-feerule" asp-for="ResourceAddress" aria-describedby="resourceAddressHelp">
+            <option value="">Loading...</option>
+            @*@if (Model.Tokens != null)
+            {
+                @foreach (var item in Model.Tokens)
+                {
+                    <option value="@item.TokenIdentifier">@string.Format("{0} ({1})", item.Name, item.Symbol)</option>
+                }
+            }*@
+        </select>
+        <div id="resourceAddressHelp" class="form-text"></div>
+        <span asp-validation-for="ResourceAddress" class="text-danger"></span>
+    </div>
+}
+<div class="col-md-6">
+    <div class="form-group">
+        <label asp-for="Value" class="form-label"></label>
+        <input asp-for="Value" class="form-control" />
+        <span asp-validation-for="Value" class="text-danger"></span>
+    </div>
+</div>
+<div class="col-md-6">
+    <label asp-for="CollectionStrategy" class="form-label">Collection Strategy</label>
+    <select class="form-select input-select form-control" asp-for="CollectionStrategy" asp-items="Html.GetEnumSelectList<FeeRule.FeeRuleCollectionStrategy>()" aria-describedby="collectionStrategyHelp">
+        <option value="">Select From List</option>
+    </select>
+    <div id="collectionStrategyHelp" class="form-text"></div>
+</div>
+<script>
+    //AttachFeeRuleEvents("ddlRuleTypeId");
+    //Planet.AttachFeeRuleEvents("ddlRuleTypeId");
+</script>

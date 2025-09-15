@@ -1,0 +1,63 @@
+﻿@model PlanetCoreNative.Web.Models.Pools.Index.Model
+@{
+    ViewData["Title"] = "Pools List";
+}
+
+<div class="row">
+    <div class="col-12">
+        <input id="inputPoolsFilter" class="form-control" type="text" placeholder="Search..">
+        <br>
+        <table id="tblPools" class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Pool Name
+                    </th>
+                    <th>
+                        Tokens
+                    </th>
+                    <th>
+
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var liquidityPool in Model.LiquidityPools)
+                {
+                    <tr>
+                        <td>
+                            @liquidityPool.Name
+                            &nbsp;
+                            @if (liquidityPool.LiquidityTypeId == PlanetCoreNative.Shared.Keys.Database.PoolLiquidityType.Private)
+                            {
+                                <span class="badge badge-pill badge-primary">Private</span>
+                                @: &nbsp;
+                            }
+                            @if (liquidityPool.WithdrawableFees)
+                            {
+                                <span class="badge badge-pill badge-success">Withdrawable Fees</span>
+                                @: &nbsp;
+                            }
+                        </td>
+                        <td>
+                            @{
+                                var poolLiquidityParts = Model.LiquidityPoolsParts.Where(i => i.LiquidityPoolId == liquidityPool.Id && i.LiquidityPoolPartTypeId == PlanetCoreNative.Shared.Keys.Database.LiquidityPoolPartType.Liquidity).ToList();
+                                var poolLiquidityTokens = Model.Tokens.Where(i => poolLiquidityParts.Any(p => p.TokenId == i.Id)).ToList();
+                            }
+                            @foreach (var liquidityToken in poolLiquidityTokens)
+                            {
+                                @await Html.PartialAsync("~/Views/Shared/Token/_ClickableIcon.cshtml", liquidityToken);
+                                @: &nbsp;
+                            }
+                        </td>
+                        <td><a asp-controller="Pools" asp-action="Details" asp-route-LiquidityPoolId="@liquidityPool.Id">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/js/pools/index.js"></script>
+}

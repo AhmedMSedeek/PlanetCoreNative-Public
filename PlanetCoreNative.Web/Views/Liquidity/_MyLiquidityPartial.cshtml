@@ -1,0 +1,104 @@
+﻿@using Singulink.Numerics;
+@model PlanetCoreNative.Web.Models.Liquidity.MyLiquidityPartial.Model
+@{
+    Layout = "";
+}
+
+@if (Model.LiquidityPools == null || Model.LiquidityPoolsParts == null || Model.LiquidityPositions == null || Model.Tokens == null)
+{
+    <h3>Failed to retreive liquidity positions!</h3>
+}
+else if(!Model.LiquidityPositions.Any())
+{
+    <h3>You don't have any liquidity positions!</h3>
+}
+else
+{
+    @foreach (var liquidityPool in Model.LiquidityPools)
+    {
+        <div class="row">
+            <div class="col-12">
+                <!-- Basic Card Example -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <a asp-controller="Pools" asp-action="Details" asp-route-liquidityPoolId="@liquidityPool.Id">
+                                @liquidityPool.Name
+                            </a>
+                        </h6>
+                        @if (liquidityPool.LiquidityTypeId == PlanetCoreNative.Shared.Keys.Database.PoolLiquidityType.Private)
+                        {
+                            @: &nbsp;
+                            <span class="badge badge-pill badge-primary">Private</span>
+                        }
+                        @if (liquidityPool.WithdrawableFees)
+                        {
+                            @: &nbsp;
+                            <span class="badge badge-pill badge-success">Withdrawable Fees</span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        @{
+                            int positionNumber = 1;
+                            var poolPositions = Model.LiquidityPositions.Where(i => i.LiquidityPoolId == liquidityPool.Id).ToList();
+                        }
+                        @foreach (var liquidityPosition in poolPositions)
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <!-- Basic Card Example -->
+                                    <div class="card shadow mb-4">
+                                        <div class="card-header py-3">
+                                            <h6 class="m-0 font-weight-bold text-primary">Position #@positionNumber.ToString() - @liquidityPosition.LPBadgeId</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                @{
+                                                    var poolParts = Model.LiquidityPoolsParts.Where(i => i.LiquidityPoolId == liquidityPool.Id).ToList();
+                                                }
+                                                @foreach (var poolPart in poolParts)
+                                                {
+                                                    var token = Model.Tokens.FirstOrDefault(i => i.Id == poolPart.TokenId);
+                                                    // modify token liquidity
+                                                    var modifiedLiquidityAmount = BigDecimal.Parse(poolPart.Amount) * BigDecimal.Parse(liquidityPosition.LPAmount) / BigDecimal.Parse(liquidityPool.TotalLPAmount);
+                                                    modifiedLiquidityAmount = BigDecimal.Truncate(modifiedLiquidityAmount * (decimal)Math.Pow(10, 18)) / (decimal)Math.Pow(10, 18);
+                                                    var tokenPartialModel = new PlanetCoreNative.Web.Models.Shared.Token.Card.Model() { Token = token };
+                                                    tokenPartialModel.Token.TotalLiquidity = modifiedLiquidityAmount.ToString();
+                                                    @await Html.PartialAsync("~/Views/Shared/Token/_Card.cshtml", tokenPartialModel)
+                                                }
+                                            </div>
+                                            <div class="row">
+                                                @{
+                                                    var privatePoolControlsDisplay = "";
+                                                    var memberBadge = Model.UserBadges.FirstOrDefault(i => i.LiquidityPoolId == liquidityPool.Id && i.BadgeType == PlanetCoreNative.Web.Models.Liquidity.MyLiquidityPartial.UserBadge.UserBadgeType.MemberBadge);
+                                                    if (liquidityPool.LiquidityTypeId == PlanetCoreNative.Shared.Keys.Database.PoolLiquidityType.Private && memberBadge == null)
+                                                        privatePoolControlsDisplay = "display: none;";
+                                                }
+                                                <div class="col-auto" style="@privatePoolControlsDisplay">
+                                                    <a class="btn btn-sm btn-success" asp-controller="Liquidity" asp-action="Add" asp-route-LiquidityPoolId="@liquidityPool.Id" asp-route-LPBadgeId="@liquidityPosition.LPBadgeId">Increase Position</a>
+                                                </div>
+                                                <div class="col-auto" style="@privatePoolControlsDisplay">
+                                                    <a class="btn btn-sm btn-danger" asp-controller="Liquidity" asp-action="Remove" asp-route-LiquidityPoolId="@liquidityPool.Id" asp-route-LPBadgeId="@liquidityPosition.LPBadgeId">Remove Liquidity</a>
+                                                </div>
+                                                <div class="col-auto" style="@privatePoolControlsDisplay">
+                                                    <a id="btn_LMRewards_@liquidityPosition.LPBadgeId.Replace("{", "").Replace("}", "").Replace("-", "")" class="btn btn-sm btn-primary" data-lmrewards="LMRewards" data-componentaddress="@liquidityPool.ComponentAddress" data-lpbadgeid="@liquidityPosition.LPBadgeId" data-lpbadgeaddress="@liquidityPool.LPBadgeAddress" data-liquiditytypeid="@liquidityPool.LiquidityTypeId" data-memberbadgeaddress="@liquidityPool.PoolMemberBadgeAddress" data-memberbadgeid="@memberBadge?.BadgeId">Withdraw LP Mining Rewards</a>
+                                                </div>
+                                                @if (liquidityPool.WithdrawableFees)
+                                                {
+                                                    <div class="col-auto" style="@privatePoolControlsDisplay">
+                                                        <a id="btn_WithdrawCollectedFees_@liquidityPosition.LPBadgeId.Replace("{", "").Replace("}", "").Replace("-", "")" class="btn btn-sm btn-primary" data-withdrawcollectedfees="WithdrawCollectedFees" data-componentaddress="@liquidityPool.ComponentAddress" data-lpbadgeid="@liquidityPosition.LPBadgeId" data-lpbadgeaddress="@liquidityPool.LPBadgeAddress" data-liquiditytypeid="@liquidityPool.LiquidityTypeId" data-memberbadgeaddress="@liquidityPool.PoolMemberBadgeAddress" data-memberbadgeid="@memberBadge?.BadgeId">Withdraw Collected Fees</a>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            positionNumber += 1;
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

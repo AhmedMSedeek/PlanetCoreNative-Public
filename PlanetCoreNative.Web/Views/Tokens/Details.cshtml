@@ -1,0 +1,102 @@
+﻿@model PlanetCoreNative.Web.Models.Tokens.Details.Model
+@{
+    ViewData["Title"] = "Token Details";
+    var token = Model.Tokens.Find(i => i.Id == Model.TokenId);
+}
+
+<div class="row">
+    <div class="col col-auto">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td>
+                        Token Name
+                    </td>
+                    <td>
+                        <img style="width: 32px;height: 32px;border-radius: 50%;" src="@Url.Content(PlanetCoreNative.Shared.CodeBase.Helper.GetResolvedTokenIconURL(token.IconURL))" />
+                        &nbsp
+                        @string.Format("{0} ({1})", @token.Name, @token.Symbol)
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Resource Address
+                    </td>
+                    <td>
+                        @token.ResourceAddress
+                        &nbsp;
+                        <button class="btn btn-outline-secondary btn-sm" onclick="navigator.clipboard.writeText('@token.ResourceAddress')">
+                            <img src="~/images/CopyIcon.png" style="width:16px;height:16px;" />
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row">
+    <h4>Liquidity Pools</h4>
+</div>
+
+@foreach (var liquidityPool in Model.LiquidityPools)
+{
+    <div class="row">
+        <div class="col-12">
+            <!-- Basic Card Example -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">@liquidityPool.Name</h6>
+                    &nbsp;
+                    @if (liquidityPool.LiquidityTypeId == PlanetCoreNative.Shared.Keys.Database.PoolLiquidityType.Private)
+                    {
+                        <span class="badge badge-pill badge-primary">Private</span>
+                        @: &nbsp;
+                    }
+                    @if (liquidityPool.WithdrawableFees)
+                    {
+                        <span class="badge badge-pill badge-success">Withdrawable Fees</span>
+                        @: &nbsp;
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @{
+                            var poolParts = Model.LiquidityPoolsParts.Where(i => i.LiquidityPoolId == liquidityPool.Id).ToList();
+                        }
+                        @foreach (var poolPart in poolParts)
+                        {
+                            var partToken = Model.Tokens.Find(i => i.Id == poolPart.TokenId);
+                            var tokenPartialModel = new PlanetCoreNative.Web.Models.Shared.Token.Card.Model() { Token = partToken };
+                            tokenPartialModel.Token.TotalLiquidity = poolPart.Amount.ToString();
+                            @await Html.PartialAsync("~/Views/Shared/Token/_Card.cshtml", tokenPartialModel)
+                            @* <div class="col-xl-6 col-md-6 mb-4">
+                                <div class="card border-left-primary shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col-auto">
+                                                <img style="width: 32px;height: 32px;border-radius: 50%;" src="@Url.Content(PlanetCoreNative.Shared.CodeBase.Helper.GetResolvedTokenIconURL(liquidityToken.TokenIconURL))" />
+                                                &nbsp
+                                            </div>
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                    @string.Format("{0} ({1})", liquidityToken.TokenName, liquidityToken.TokenSymbol)
+                                                </div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800">@liquidityToken.LiquidityAmount</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> *@
+                        }
+                    </div>
+                    <div class="row">
+                        <div class="col-auto">
+                            <a class="btn btn-primary" asp-controller="Pools" asp-action="Details" asp-route-LiquidityPoolId="@liquidityPool.Id">Pool Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

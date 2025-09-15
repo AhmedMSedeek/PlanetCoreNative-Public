@@ -1,0 +1,13 @@
+﻿npm i --save-dev @types/jquery
+npm i -g @types/jquery
+npm install @types/jquery -D 
+npm install -D webpack-cli
+npm i
+
+
+
+
+// manual webpack
+Open cmd inside PlanetCorenative.Web folder
+Run command
+	npx webpack

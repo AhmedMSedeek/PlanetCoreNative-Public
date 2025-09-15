@@ -1,0 +1,21 @@
+﻿@model PlanetCoreNative.Web.Models.Shared.Token.Card.Model
+<div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col-auto">
+                        <img style="width: 32px;height: 32px;border-radius: 50%;" src="@Url.Content(PlanetCoreNative.Shared.CodeBase.Helper.GetResolvedTokenIconURL(Model.Token.IconURL))" />
+                        &nbsp
+                    </div>
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            <a asp-controller="Tokens" asp-action="Details" asp-route-tokenId="@Model.Token.Id">
+                                @string.Format("{0} ({1})", Model.Token.Name, Model.Token.Symbol)
+                            </a>
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Token.TotalLiquidity</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>

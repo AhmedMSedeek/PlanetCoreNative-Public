@@ -1,0 +1,18 @@
+CREATE TABLE [Setting]
+(
+	[Id]										UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_Setting_Id] DEFAULT NEWID(),
+	[Name]										NVARCHAR (250) NOT NULL,
+	[Value]										NVARCHAR (MAX) NOT NULL,
+	[ValidFrom]									DATETIME2 GENERATED ALWAYS AS ROW START NOT NULL,
+	[ValidTo]									DATETIME2 GENERATED ALWAYS AS ROW END NOT NULL,
+	CONSTRAINT [PK_Setting] PRIMARY KEY ([Id]) WITH (FILLFACTOR = 80),
+	CONSTRAINT [UC_Setting_Name] UNIQUE ([Name]) WITH (FILLFACTOR = 80),
+	PERIOD FOR SYSTEM_TIME ([ValidFrom], [ValidTo])
+) ON [Primary] WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [History].[SettingHistory]))
+GO
+CREATE CLUSTERED INDEX [ix_SettingHistory] ON [History].[SettingHistory]
+	(
+		[ValidTo] ASC,
+		[ValidFrom] ASC
+	) WITH (DROP_EXISTING = ON) ON [History]
+GO

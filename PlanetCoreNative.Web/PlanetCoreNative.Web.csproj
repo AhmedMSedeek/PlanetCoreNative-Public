@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <TypeScriptCompile Remove="Scripts\Models_TS.ts" />
+    <TypeScriptCompile Remove="Scripts\Pools\Create_TS.ts" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include=".well-known\radix.json" />
+    <Content Include="Scripts\Models_TS.ts">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="Scripts\Pools\Create_TS.ts">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="6.0.0" />
+    <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.4.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npm" Version="3.5.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="wwwroot\js\demo\chart-area-demo.js" />
+    <None Include="wwwroot\js\demo\chart-bar-demo.js" />
+    <None Include="wwwroot\js\demo\chart-pie-demo.js" />
+    <None Include="wwwroot\js\demo\datatables-demo.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Models\Pools\AddLiquidity\" />
+    <Folder Include="Models\Pools\RemoveLiquidity\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PlanetCoreNative.Domain.Models\PlanetCoreNative.Domain.Models.csproj" />
+    <ProjectReference Include="..\PlanetCoreNative.Shared\PlanetCoreNative.Shared.csproj" />
+  </ItemGroup>
+</Project>

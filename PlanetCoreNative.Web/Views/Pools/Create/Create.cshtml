@@ -1,0 +1,98 @@
+﻿@using System.Web;
+@using PlanetCoreNative.Web.Models.Pools.Create;
+@model PlanetCoreNative.Web.Models.Pools.Create.Model
+
+<script src="~/lib/jquery/dist/jquery.js"></script>
+
+@{
+    ViewData["Title"] = "Create Pool";
+
+    var tasks = new Dictionary<string, Task<Microsoft.AspNetCore.Html.IHtmlContent>>();
+    Html.ViewData.TemplateInfo.HtmlFieldPrefix = "Input.InitialLiquidity";
+    tasks.Add("InitialLiquidity", Html.PartialAsync("~/Views/Pools/Create/_InitialLiquidity.cshtml", Model.Input.InitialLiquidity, new ViewDataDictionary(Html.ViewData)));
+    Html.ViewData.TemplateInfo.HtmlFieldPrefix = "Input.FeeRules";
+    tasks.Add("FeeRules", Html.PartialAsync("~/Views/Pools/Create/_FeeRules.cshtml", Model.Input.FeeRules, new ViewDataDictionary(Html.ViewData)));
+    Html.ViewData.TemplateInfo.HtmlFieldPrefix = "";
+}
+
+@{
+    if (ViewBag.FireScript ?? false)
+    {
+        <script>
+            $(document).ready(function () {
+                @Html.Raw(ViewBag.ScriptToFire);
+            });
+        </script>
+    }
+}
+
+<form id="CreateForm" method="post">
+    <div id="divInput">
+        <div class="row g-3">
+            <div class="col-auto">
+                <label asp-for="Input.PoolName" class="form-label">Pool Name</label>
+                <input type="text" class="form-control" asp-for="Input.PoolName" aria-describedby="poolNameHelp">
+                <div id="poolNameHelp" class="form-text">A friendly name you use to easily differentiate between pools</div>
+                <span asp-validation-for="Input.PoolName" class="text-danger"></span>
+            </div>
+        </div>
+        <br />
+        @*<div class="row g-3">
+            <div class="col-auto">
+                <label asp-for="Input.PoolType" class="form-label">Pool Type</label>
+                <select class="form-select input-select" asp-for="Input.PoolType" asp-items="Html.GetEnumSelectList<PoolInitializationInput.PoolTypeEnum>()" aria-describedby="poolTypeHelp">
+                    <option value="">Select From List</option>
+                </select>
+                <div id="poolTypeHelp" class="form-text">The type of the pool determines how the pool behaves</div>
+            </div>
+        </div>*@
+        <br />
+        <div class="row g-3">
+            <div class="col-auto">
+                <label asp-for="Input.LiquidityType" class="form-label">Pool Liquidity Type</label>
+                <select class="form-select input-select form-control" asp-for="Input.LiquidityType" asp-items="Html.GetEnumSelectList<PoolInitializationInput.PoolLiquidityType>()" aria-describedby="poolLiquidityTypeHelp">
+                    <option value="">Select From List</option>
+                </select>
+                <div id="poolLiquidityTypeHelp" class="form-text">Whether anyone can add liquidity to the pool or only authorized persons</div>
+                <span asp-validation-for="Input.LiquidityType" class="text-danger"></span>
+            </div>
+        </div>
+        <br />
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        Initial Liquidity
+                    </div>
+                    <div class="card-body">
+                        <div id="divInitialLiquidity">
+                            @await tasks["InitialLiquidity"]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        Fee Rules
+                    </div>
+                    <div class="card-body">
+                        <div id="divFeeRules">
+                            @await tasks["FeeRules"]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+    </div>
+    <button id="btnCreate" type="submit" class="btn btn-primary" asp-action="Create">Create</button>
+</form>
+@section Scripts {
+    @*<script src="~/js/Models.js"></script>*@
+    <script src="~/js/Pools/Create_TS.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

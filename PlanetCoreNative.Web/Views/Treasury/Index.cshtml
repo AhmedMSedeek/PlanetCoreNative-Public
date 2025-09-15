@@ -1,0 +1,65 @@
+﻿@model PlanetCoreNative.Web.Models.Treasury.Index.Model
+@{
+    ViewData["Title"] = "Treasury";
+}
+
+<h4>Planetswap Treasury</h4>
+
+@foreach (var treasury in Model.Treasuries)
+{
+    <div class="row">
+        <div class="col col-auto">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td>
+                            Component Address
+                        </td>
+                        <td>
+                            @treasury.ComponentAddress
+                            &nbsp;
+                            <button class="btn btn-outline-secondary btn-sm" onclick="navigator.clipboard.writeText('@treasury.ComponentAddress')">
+                                <img src="~/images/CopyIcon.png" style="width:16px;height:16px;" />
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h4>Treasury Holdings</h4>
+
+    <div class="row">
+        @foreach (var treasuryToken in Model.TreasuriesTokens)
+        {
+            var token = Model.Tokens.FirstOrDefault(i => i.Id == treasuryToken.TokenId);
+            if(token != null)
+            {
+                var tokenPartialModel = new PlanetCoreNative.Web.Models.Shared.Token.Card.Model() { Token = token };
+                tokenPartialModel.Token.TotalLiquidity = treasuryToken.Amount;
+                @await Html.PartialAsync("~/Views/Shared/Token/_Card.cshtml", tokenPartialModel)
+            }
+            @*<div class="col-xl-6 col-md-6 mb-4">
+                <div class="card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col-auto">
+                                <img style="width: 32px;height: 32px;border-radius: 50%;" src="@Url.Content(PlanetCoreNative.Shared.CodeBase.Helper.GetResolvedTokenIconURL(token.TokenIconURL))" />
+                                &nbsp
+                            </div>
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    @string.Format("{0} ({1})", token.TokenName, token.TokenSymbol)
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@token.Amount</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+        }
+    </div>
+}
+
+

@@ -1,0 +1,51 @@
+﻿@model PlanetCoreNative.Web.Models.Liquidity.Add.Model
+@{
+    ViewData["Title"] = "Add Liquidity";
+}
+<div class="row">
+    <div class="col col-auto">
+        <input id="hdnLiquidityPoolId" hidden="hidden" asp-for="LiquidityPool.Id" class="form-control" aria-required="true" />
+        <input id="hdnLiquidityPoolComponentAddress" hidden="hidden" asp-for="LiquidityPool.ComponentAddress" class="form-control" aria-required="true" />
+        <input id="hdnLiquidityTypeId" hidden="hidden" asp-for="LiquidityPool.LiquidityTypeId" class="form-control" aria-required="true" />
+        <input id="hdnLPBadgeAddress" hidden="hidden" asp-for="LiquidityPool.LPBadgeAddress" class="form-control" aria-required="true" />
+        <input id="hdnLPPadgeId" hidden="hidden" asp-for="LPBadgeId" class="form-control" aria-required="true" />
+        @{
+            var poolLiquidityParts = Model.LiquidityPoolParts.Where(i => i.LiquidityPoolId == Model.LiquidityPool.Id && i.LiquidityPoolPartTypeId == PlanetCoreNative.Shared.Keys.Database.LiquidityPoolPartType.Liquidity).ToList();
+            var poolLiquidityTokens = Model.Tokens.Where(i => poolLiquidityParts.Any(p => p.TokenId == i.Id)).ToList();
+        }
+        @foreach (var token in poolLiquidityTokens)
+        {
+            <div class="mb-3 row">
+                <label for="@token.Name" class="col-12 col-lg-4 col-form-label">
+                    <img style="width:32px;height:32px;" src="@Url.Content(PlanetCoreNative.Shared.CodeBase.Helper.GetResolvedTokenIconURL(token.IconURL))" /> @string.Concat(token.Name, " (", token.Symbol, ")")
+                </label>
+                <div class="col-12 col-lg-8">
+                    @{
+                        string inputValue = token == poolLiquidityTokens.First() ? (100).ToString("G0") : "";
+                    }
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="inp_@token.ResourceAddress" value="@inputValue" data-tokenid="@token.ResourceAddress">
+                        <input id="hdn_@token.ResourceAddress" hidden="hidden" value="@inputValue" class="form-control" aria-required="true" />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@{
+    string buttonLabel;
+    if (string.IsNullOrEmpty(Model.LPBadgeId))
+        buttonLabel = "Create Liquidity Position";
+    else
+        buttonLabel = "Increase Liquidity Position";
+}
+<div class="row">
+    <div id="divAddLiquidity" class="col-auto" style="display:none;">
+        <button id="btnAddLiquidity" type="submit" class="btn btn-success">@buttonLabel</button>
+    </div>
+</div>
+<script src="~/js/Liquidity/Add.js" asp-append-version="true"></script>
+<script src="~/js/Liquidity/Add_TS.js" asp-append-version="true"></script>
+<script>
+    Initialize('@Model.LiquidityPool.Id', '@poolLiquidityTokens.First().ResourceAddress', '100');
+</script>

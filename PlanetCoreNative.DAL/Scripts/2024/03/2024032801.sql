@@ -1,0 +1,30 @@
+﻿ALTER TABLE LiquidityPoolPart ADD Vault NVARCHAR(50)
+GO
+UPDATE Package SET LastSyncTimeStamp = null, LastSyncTxId = null
+GO
+CREATE TABLE [Trade] (
+	[Id] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_Trade_Id] DEFAULT NEWID(),
+	[LiquidityPool_Id] UNIQUEIDENTIFIER NULL,
+	[FromToken_Id] UNIQUEIDENTIFIER NULL,
+	[ToToken_Id] UNIQUEIDENTIFIER NULL,
+	[FromAmount] NVARCHAR(50),
+	[ToAmount] NVARCHAR(50),
+	[Transaction_Id] NVARCHAR(MAX) NOT NULL,
+	[TimeStamp] DATETIME2 NULL,
+	[TransactionTradeNumber] NVARCHAR(50) NULL,
+	[ValidFrom]									DATETIME2 GENERATED ALWAYS AS ROW START NOT NULL,
+	[ValidTo]									DATETIME2 GENERATED ALWAYS AS ROW END NOT NULL,
+	CONSTRAINT [PK_Trade] PRIMARY KEY ([Id]) WITH (FILLFACTOR = 80),
+	CONSTRAINT [FK_LiquidityPool_Trade] FOREIGN KEY ([LiquidityPool_Id]) REFERENCES [LiquidityPool] ([Id]),
+	CONSTRAINT [FK_FROMTOKEN_Trade] FOREIGN KEY ([FromToken_Id]) REFERENCES [Token] ([Id]),
+	CONSTRAINT [FK_TOTOKEN_Trade] FOREIGN KEY ([ToToken_Id]) REFERENCES [Token] ([Id]),
+	PERIOD FOR SYSTEM_TIME ([ValidFrom], [ValidTo])
+) ON [Primary] WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [History].[TradeHistory]))
+CREATE NONCLUSTERED INDEX [ix_Trade_Id] ON [Trade] ([Id]) WITH (FILLFACTOR = 80)
+GO
+CREATE CLUSTERED INDEX [ix_TradeHistory] ON [History].[TradeHistory]
+	(
+		[ValidTo] ASC,
+		[ValidFrom] ASC
+	) WITH (DROP_EXISTING = ON) ON [History]
+GO

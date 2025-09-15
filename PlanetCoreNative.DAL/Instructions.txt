@@ -1,0 +1,6 @@
+﻿// Recreate DBContext
+// Replace the location of the database in the connection string
+
+Scaffold-DbContext 'Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=E:\PlanetCoreNative\PlanetCoreNative.DAL\Database\PlanetCoreNativeDB.mdf;Integrated Security=True;' Microsoft.EntityFrameworkCore.SqlServer -OutputDir ORM -Context PlanetCoreNativeDbContext -force
+
+// Make sure to remove the connection string from the DBContext after scaffolding

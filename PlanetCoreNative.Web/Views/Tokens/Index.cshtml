@@ -1,0 +1,54 @@
+﻿@model PlanetCoreNative.Web.Models.Tokens.Index.Model
+@{
+    ViewData["Title"] = "Tokens List";
+}
+
+<div class="row">
+    <div class="col-12">
+        <input id="inputTokensFilter" class="form-control" type="text" placeholder="Search..">
+        <br>
+        <table id="tblTokens" class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Token
+                    </th>
+                    <th>
+                        Total Liquidity
+                    </th>
+                    <th>
+                        Total Trades (XRD)
+                    </th>
+                    <th>
+
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var token in Model.Tokens)
+                {
+                    <tr>
+                        <td>
+                            <img style="width: 32px;height: 32px;border-radius: 50%;" src="@Url.Content(PlanetCoreNative.Shared.CodeBase.Helper.GetResolvedTokenIconURL(token.IconURL))" />
+                            &nbsp
+                            @string.Format("{0} ({1})", token.Name, token.Symbol)
+                        </td>
+                        <td>
+                            @token.TotalLiquidity
+                        </td>
+                        <td>
+
+                        </td>
+                        <td>
+                            <a asp-controller="Tokens" asp-action="Details" asp-route-TokenId="@token.Id">Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/js/tokens/index.js"></script>
+}

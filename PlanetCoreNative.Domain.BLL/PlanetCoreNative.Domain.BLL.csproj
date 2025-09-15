@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="RadixGatewaySpecs\BabylonV1.6.3.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <OpenApiReference Include="RadixGatewaySpecs\BabylonV1.6.3.json" CodeGenerator="NSwagCSharp" Namespace="PlanetCoreNative.Domain.BLL.RadixGateway" ClassName="RadixGatewayClient" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Client" Version="8.0.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="NSwag.ApiDescription.Client" Version="14.0.7">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PlanetCoreNative.DAL\PlanetCoreNative.DAL.csproj" />
+    <ProjectReference Include="..\PlanetCoreNative.Domain.Models\PlanetCoreNative.Domain.Models.csproj" />
+    <ProjectReference Include="..\PlanetCoreNative.Shared\PlanetCoreNative.Shared.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="RadixGatewaySpecs\BabylonV1.0.0.json" ClassName="RadixGatewayClient" />
+    <None Update="RadixGatewaySpecs\BabylonV1.2.2.json" ClassName="RadixGatewayClient" />
+    <None Update="RadixGatewaySpecs\BabylonV1.4.4.json" ClassName="RadixGatewayClient" />
+  </ItemGroup>
+</Project>

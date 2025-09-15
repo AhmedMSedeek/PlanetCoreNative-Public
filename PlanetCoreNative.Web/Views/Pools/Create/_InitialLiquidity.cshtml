@@ -1,0 +1,43 @@
+﻿@model List<PlanetCoreNative.Web.Models.Pools.Create.TokenLiquidityAmount>
+@{ Html.ViewData.TemplateInfo.HtmlFieldPrefix = string.Format("{0}[index]", Html.ViewData.TemplateInfo.HtmlFieldPrefix); }
+@{
+    var tasks = new List<Task<Microsoft.AspNetCore.Html.IHtmlContent>>();
+    if (Model != null)
+    {
+        for (int i = 0; i < Model.Count; i++)
+        {
+            Html.ViewData.TemplateInfo.HtmlFieldPrefix = string.Format("{0}[{1}]", Html.ViewData.TemplateInfo.HtmlFieldPrefix.Remove(Html.ViewData.TemplateInfo.HtmlFieldPrefix.LastIndexOf("[")), i.ToString());
+            tasks.Add(Html.PartialAsync("~/Views/Pools/Create/_InitialLiquidityItem.cshtml", Model[i], new ViewDataDictionary(Html.ViewData)));
+        }
+    }
+}
+@for (int i = 0; i < Model.Count; i++)
+{
+    <div class="row">
+        <div class="col-md-10">
+            <div class="row" id="@string.Format("divInitialLiquidity_{0}", i)" data-index="@i">
+                @await tasks[i]
+            </div>
+        </div>
+        @if (i > 1 || Model.Count > 2)
+        {
+            <div class="col-md-2">
+                <div class="form-group">
+                    <br />
+                    <button data-action="RemoveInitialLiquidityItem" type="button" name="RemoveItem" value="@i.ToString()" class="btn btn-primary">Remove</button>
+                </div>
+            </div>
+        }
+    </div>
+    if (i != Model.Count - 1)
+    {
+        <hr style="border-top: 1px solid gray;" />
+    }
+    <br />
+}
+@*@if (!Model.Any() || (Model[0].Tokens != null && Model.Count < Model[0].Tokens.Count()))
+{*@
+    <button type="button" Id="btnAddInitialLiquidityItem" name="AddItem" class="btn btn-primary">Add Item</button>
+@*}*@
+
+<partial name="_ValidationScriptsPartial" />

@@ -1,0 +1,24 @@
+﻿@model PlanetCoreNative.Web.Models.Pools.Create.TokenLiquidityAmount
+<div class="col-md-6">
+    <label asp-for="ResourceAddress" class="form-label"></label>
+    <select class="form-select input-select form-control tokens-select-liquidity" asp-for="ResourceAddress" aria-label="Owner" data-show-content="true">
+        <option value="">Loading...</option>
+        @*@if (Model.Tokens != null)
+        {
+            @foreach (var item in Model.Tokens)
+            {
+                <option value="@item.TokenIdentifier">@string.Format("{0} ({1})", item.Name, item.Symbol)</option>
+            }
+        }*@
+        @*<option value="000">@string.Format("{0} ({1})", "aaa", "bbb")</option>*@
+    </select>
+    <span asp-validation-for="ResourceAddress" class="text-danger"></span>
+</div>
+<div class="col-md-6">
+    <div class="form-group">
+        <label asp-for="Amount" class="form-label"></label>
+        <input asp-for="Amount" class="form-control" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+</div>
+

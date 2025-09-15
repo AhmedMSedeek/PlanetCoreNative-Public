@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Bitcoin Bridge";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div>
+                @*<h4>
+                How to wrap Bitcoin?
+                </h4>*@
+                <div class="mx-4">
+                    We have a Bitcoin bridge that allows wrapping and unwrapping Bitcoin from and to the Radix network, but since the launch of Babylon we do the wrapping and unwrapping as a manual process until a solution that existed pre-Babylon is developed, please reach us out on <a href="https://t.me/radixplanet" target="_blank">Telegram</a> for assisstance
+                    <br />
+                    <br />
+                    <br />
+                    <span class="badge badge-pill badge-danger">Warning</span>
+                        Make sure you have full control over both Bitcoin address you will send the bitcoins from and Radix address you will recieve the wrapped bitcoins to, do not use any exchange or any similar service to send the bitcoins from and only use your own wallet, failure to follow this condition will definitely lead to loss of the sent bitcoins and we will not be able by any means to recover them once you sent them.
+                    <br />
+                    <br />
+                    <h4>
+                        Notes:
+                    </h4>
+                    <br />
+                    <ul>
+                        <li>
+                            A fee of @PlanetCoreNative.Shared.Settings.BitcoinBridge.BitcoinTransactionFee BTC will be deducted from the amount you send in both wrap and unwrap transactions
+                        </li>
+                        <li>
+                            If you sent multiple outputs to the the service address, the fee will be deducted from every output to fight dust transactions
+                        </li>
+                        <li>
+                            The fee of @PlanetCoreNative.Shared.Settings.BitcoinBridge.BitcoinTransactionFee BTC is subject to change depending on Bitcoin blockchain congestion status
+                        </li>
+                        <li>
+                            For unwrapping transactions, any decimals more than the bitcoin supported (8 decimals) will be truncated and ignored in the unwrap transaction
+                        </li>
+                        <li>
+                            In order to keep the collected wrapping and unwrapping fees at the minimum possible value, please keep in mind that unwrapping transactions are usually broadcasted to the Bitcoin network with a low-priority fee rate and might take some time to get confirmed, and this service should not - by any means- be considered as a fast withdrawal service for Bitcoin, If the user is in a hurry and wants the unwrapped bitcoin right away, you are adviced to unwrap to an address you control and then spend the unconfirmed tx with a higher fee of your choice to speed up the confimation process (Child Pays For Parent)
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            @*<div class="card" style="width: 18rem;">
+            <div class="card-header">
+            Featured
+            </div>
+            <ul class="list-group list-group-flush">
+            <li class="list-group-item">An item</li>
+            <li class="list-group-item">A second item</li>
+            <li class="list-group-item">A third item</li>
+            </ul>
+            </div>*@
+        </div>
+    </div>
+</div>

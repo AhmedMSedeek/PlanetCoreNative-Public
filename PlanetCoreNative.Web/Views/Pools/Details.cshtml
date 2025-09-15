@@ -1,0 +1,138 @@
+﻿@model PlanetCoreNative.Web.Models.Pools.Details.Model
+@{
+    ViewData["Title"] = "Liquidity Pool Details";
+}
+
+<input id="hdnLiquidityPoolId" hidden="hidden" asp-for="LiquidityPool.Id" class="form-control" aria-required="true" />
+<input id="hdnLiquidityTypeId" hidden="hidden" asp-for="LiquidityPool.LiquidityTypeId" class="form-control" aria-required="true" />
+<input id="hdnLiquidityPoolComponentAddress" hidden="hidden" asp-for="LiquidityPool.ComponentAddress" class="form-control" aria-required="true" />
+<div class="row">
+    <div class="col col-auto">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td>
+                        Pool Name
+                    </td>
+                    <td>
+                        @Model.LiquidityPool.Name
+                        &nbsp;
+                        @if (Model.LiquidityPool.LiquidityTypeId == PlanetCoreNative.Shared.Keys.Database.PoolLiquidityType.Private)
+                        {
+                            <span class="badge badge-pill badge-primary">Private</span>
+                            @: &nbsp;
+                        }
+                        @if (Model.LiquidityPool.WithdrawableFees)
+                        {
+                            <span class="badge badge-pill badge-success">Withdrawable Fees</span>
+                            @: &nbsp;
+                        }
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Component Address
+                    </td>
+                    <td>
+                        @Model.LiquidityPool.ComponentAddress
+                        &nbsp;
+                        <button class="btn btn-outline-secondary btn-sm" onclick="navigator.clipboard.writeText('@Model.LiquidityPool.ComponentAddress')">
+                            <img src="~/images/CopyIcon.png" style="width:16px;height:16px;" />
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Liquidity Type
+                    </td>
+                    <td>
+                        @Model.LiquidityPool.LiquidityTypeName
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        LP Badge Address
+                    </td>
+                    <td>
+                        @Model.LiquidityPool.LPBadgeAddress
+                        &nbsp;
+                        <button class="btn btn-outline-secondary btn-sm" onclick="navigator.clipboard.writeText('@Model.LiquidityPool.LPBadgeAddress')">
+                            <img src="~/images/CopyIcon.png" style="width:16px;height:16px;" />
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Liquidity Mining Token Address
+                    </td>
+                    <td>
+                        @Model.LiquidityPool.LiquidityMiningTokenAddress
+                        &nbsp;
+                        <button class="btn btn-outline-secondary btn-sm" onclick="navigator.clipboard.writeText('@Model.LiquidityPool.LiquidityMiningTokenAddress')">
+                            <img src="~/images/CopyIcon.png" style="width:16px;height:16px;" />
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Package Name
+                    </td>
+                    <td>
+                        @Model.LiquidityPool.PackageName
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Package Address
+                    </td>
+                    <td>
+                        @Model.LiquidityPool.PackageAddress
+                        &nbsp;
+                        <button class="btn btn-outline-secondary btn-sm" onclick="navigator.clipboard.writeText('@Model.LiquidityPool.PackageAddress')">
+                            <img src="~/images/CopyIcon.png" style="width:16px;height:16px;" />
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row">
+    <h4>Pool Liquidity</h4>
+</div>
+<div class="row">
+    @{
+        var poolLiquidityParts = Model.LiquidityPoolParts.Where(i => i.LiquidityPoolPartTypeId == PlanetCoreNative.Shared.Keys.Database.LiquidityPoolPartType.Liquidity).OrderBy(i => i.Order).ToList();
+        var poolLiquidityTokens = Model.Tokens.Where(i => poolLiquidityParts.Any(p => p.TokenId == i.Id)).ToList();
+    }
+    @foreach (var liquidityPart in poolLiquidityParts)
+    {
+        var token = poolLiquidityTokens.First(i => i.Id == liquidityPart.TokenId);
+        var tokenPartialModel = new PlanetCoreNative.Web.Models.Shared.Token.Card.Model() { Token = token };
+        tokenPartialModel.Token.TotalLiquidity = liquidityPart.Amount;
+        @await Html.PartialAsync("~/Views/Shared/Token/_Card.cshtml", tokenPartialModel)
+    }
+</div>
+@{
+    var poolRulesModel = new PlanetCoreNative.Web.Models.Shared.PoolRule.Grid.Model()
+            {
+                PoolRules = Model.PoolRules,
+                Tokens = Model.Tokens
+            };
+}
+@await Html.PartialAsync("~/Views/Shared/PoolRule/_Grid.cshtml", poolRulesModel);
+<div class="row">
+    <div id="div_AddLiquidity" class="col-auto" style="display: none;">
+        <a class="btn btn-sm btn-success" asp-controller="Liquidity" asp-action="Add" asp-route-LiquidityPoolId="@Model.LiquidityPool.Id">Add Liquidity</a>
+    </div>
+    <div id="div_CreateMemberBadge" class="col-auto" style="display: none;">
+        <a id="btn_CreateMemberBadge" class="btn btn-sm btn-primary">Create Member Badge</a>
+    </div>
+    <div id="div_WithdrawManagerFees" class="col-auto" style="display: none;">
+        <a id="btn_WithdrawManagerFees" class="btn btn-sm btn-primary">Withdraw Manager Fees</a>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/Pools/Details_TS.js"></script>
+}

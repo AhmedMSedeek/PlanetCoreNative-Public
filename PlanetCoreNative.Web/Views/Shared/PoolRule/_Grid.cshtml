@@ -1,0 +1,65 @@
+﻿@using Singulink.Numerics;
+@model PlanetCoreNative.Web.Models.Shared.PoolRule.Grid.Model
+
+<h3>
+    Fee Rules
+</h3>
+<div class="row">
+    <div class="col-12">
+        <table id="tblPoolRules" class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Rule Type
+                    </th>
+                    <th>
+                        Value
+                    </th>
+                    <th>
+                        Token
+                    </th>
+                    <th>
+                        Collection Strategy
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var feeRules = Model.PoolRules.Where(i => i.PoolRuleTypeId == PlanetCoreNative.Shared.Keys.Database.PoolRuleType.FeeRule).ToList();
+                }
+                @foreach (var rule in feeRules)
+                {
+                    <tr>
+                        <td>
+                            @rule.FeeRule.FeeRuleTypeName
+                        </td>
+                        <td>
+                            @if (rule.FeeRule.FeeRuleTypeId == PlanetCoreNative.Shared.Keys.Database.FeeRuleType.Percentage)
+                            {
+                                @: @((BigDecimal.Parse(rule.FeeRule.Value) * 100).ToString() + "%")
+                            }
+                            else
+                            {
+                                @: @rule.FeeRule.Value
+                            }
+                        </td>
+                        <td>
+                            @if (rule.FeeRule.TokenId != null)
+                            {
+                                var token = Model.Tokens.FirstOrDefault(i => i.Id == rule.FeeRule.TokenId);
+                                if (token != null)
+                                {
+                                    @await Html.PartialAsync("~/Views/Shared/Token/_ClickableIcon.cshtml", token)
+                                    ;
+                                }
+                            }
+                        </td>
+                        <td>
+                            @rule.FeeRule.FeeRuleCollectionStrategyName
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
